@@ -15,7 +15,7 @@ export default async function SourcesPage() {
       <div>
         <h1 className="text-2xl font-semibold">Sources</h1>
         <p className="text-gray-500 text-sm mt-1">
-          Add a YouTube channel or playlist URL. Sraob will check it on its own schedule.
+          Add a YouTube channel or playlist URL. Sroub will check it on its own schedule.
         </p>
       </div>
 

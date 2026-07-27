@@ -1,4 +1,4 @@
-// ស្រូប (Sraob) — Prisma schema
+// ស្រូប (Sroub) — Prisma schema
 // SQLite is used for zero-config, single-container self-hosting (same philosophy as Pinchflat).
 
 generator client {

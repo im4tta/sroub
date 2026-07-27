@@ -1,9 +1,9 @@
 version: "3"
 services:
-  sraob:
+  Sroub:
     build: .
-    image: sraob:latest
-    container_name: sraob
+    image: Sroub:latest
+    container_name: Sroub
     environment:
       - TZ=Asia/Phnom_Penh
     ports:

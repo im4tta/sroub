@@ -1,6 +1,6 @@
-# ស្រូប · Sraob
+# ស្រូប · Sroub
 
-**Sraob** (ស្រូប, "to soak up / absorb") is a self-hosted YouTube channel & playlist
+**Sroub** (ស្រូប, "to soak up / absorb") is a self-hosted YouTube channel & playlist
 archiver — a JS/Next.js take on the ideas behind [Pinchflat](https://github.com/kieraneglin/pinchflat).
 Point it at channels or playlists, set rules, and it quietly checks for new
 uploads and pulls them down with `yt-dlp` so you can watch them in Plex,
@@ -51,7 +51,7 @@ on the host, and exposes the UI on port `8945`.
 ## How syncing works
 
 1. On a schedule (checked every 5 minutes, per-source interval configurable),
-   Sraob runs `yt-dlp --flat-playlist --dump-single-json` against a source —
+   Sroub runs `yt-dlp --flat-playlist --dump-single-json` against a source —
    a cheap metadata-only call, same trick Pinchflat uses to avoid hammering
    YouTube.
 2. New video IDs are diffed against the database and inserted as `PENDING`

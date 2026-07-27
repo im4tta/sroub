@@ -1,8 +1,8 @@
 {
-  "name": "sraob",
+  "name": "Sroub",
   "version": "0.1.0",
   "private": true,
-  "description": "ស្រូប (Sraob) — a self-hosted YouTube channel/playlist archiver built with Next.js, Prisma, and yt-dlp",
+  "description": "ស្រូប (Sroub) — a self-hosted YouTube channel/playlist archiver built with Next.js, Prisma, and yt-dlp",
   "author": "Neural Collective (tmeta.me)",
   "engines": {
     "node": ">=20.9.0"

@@ -28,7 +28,7 @@ COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 VOLUME ["/config", "/downloads"]
 EXPOSE 8945
 
-ENV DATABASE_URL="file:/config/sraob.db"
+ENV DATABASE_URL="file:/config/Sroub.db"
 ENV DOWNLOADS_ROOT="/downloads"
 ENV PORT=8945
 

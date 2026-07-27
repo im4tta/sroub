@@ -1,7 +1,7 @@
 import cron from "node-cron";
 import { syncAllDueSources } from "./sync";
 
-const globalForScheduler = globalThis as unknown as { sraobSchedulerStarted?: boolean };
+const globalForScheduler = globalThis as unknown as { SroubSchedulerStarted?: boolean };
 
 /**
  * Starts a cron job that checks every 5 minutes whether any source is due
@@ -9,8 +9,8 @@ const globalForScheduler = globalThis as unknown as { sraobSchedulerStarted?: bo
  * hot-reload / multiple invocations in dev.
  */
 export function startScheduler() {
-  if (globalForScheduler.sraobSchedulerStarted) return;
-  globalForScheduler.sraobSchedulerStarted = true;
+  if (globalForScheduler.SroubSchedulerStarted) return;
+  globalForScheduler.SroubSchedulerStarted = true;
 
   cron.schedule("*/5 * * * *", async () => {
     try {
