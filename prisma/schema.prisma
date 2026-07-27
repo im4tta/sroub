@@ -37,6 +37,7 @@ model Source {
 
   // Behaviour
   enabled           Boolean    @default(true)
+  autoDownload      Boolean    @default(false)
   checkIntervalMins Int        @default(120)
   downloadShorts    Boolean    @default(true)
   downloadLive      Boolean    @default(false)
@@ -68,10 +69,11 @@ model Video {
   isShort       Boolean     @default(false)
   isLive        Boolean     @default(false)
 
-  status        VideoStatus @default(PENDING)
-  filePath      String?
-  fileSizeBytes Int?
-  errorMessage  String?
+  status          VideoStatus @default(PENDING)
+  filePath        String?
+  fileSizeBytes   Int?
+  errorMessage    String?
+  telegramFileId  String?
 
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt

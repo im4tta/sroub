@@ -5,6 +5,9 @@ export const DEFAULTS = {
   DEFAULT_FILENAME_TEMPLATE: "%(title)s [%(id)s].%(ext)s",
   MAX_CONCURRENT_DOWNLOADS: "2",
   COOKIES_FILE_PATH: process.env.COOKIES_FILE_PATH || "",
+  TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN || "",
+  TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID || "",
+  TELEGRAM_STORAGE: process.env.TELEGRAM_STORAGE || "false",
 };
 
 export type SettingsMap = Record<string, string>;

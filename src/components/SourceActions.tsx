@@ -15,11 +15,11 @@ export default function SourceActions({
 
   async function handleSync() {
     setSyncing(true);
-    await fetch(`/api/sources/${sourceId}/sync`, { method: "POST" });
-    setTimeout(() => {
-      setSyncing(false);
-      router.refresh();
-    }, 1500);
+    try {
+      await fetch(`/api/sources/${sourceId}/sync`, { method: "POST" });
+    } catch {}
+    setSyncing(false);
+    router.refresh();
   }
 
   async function handleToggle() {

@@ -17,7 +17,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        khmer: ["Noto Sans Khmer", "sans-serif"],
+        khmer: ["var(--font-khmer)", "sans-serif"],
       },
     },
   },

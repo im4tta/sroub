@@ -10,8 +10,11 @@ export async function POST(
   const source = await prisma.source.findUnique({ where: { id } });
   if (!source) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  // Fire and forget — downloads can take a while, UI polls for status.
-  syncSource(source).catch((err) => console.error("[sync]", err));
-
-  return NextResponse.json({ ok: true, started: true });
+  // Wait for listing/scanning to complete so the UI can show results immediately.
+  try {
+    await syncSource(source);
+    return NextResponse.json({ ok: true });
+  } catch (err: any) {
+    return NextResponse.json({ ok: false, error: String(err?.message ?? err) }, { status: 500 });
+  }
 }

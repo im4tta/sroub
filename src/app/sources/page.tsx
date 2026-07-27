@@ -11,7 +11,7 @@ export default async function SourcesPage() {
   });
 
   return (
-    <div className="flex flex-col gap-8 max-w-4xl">
+    <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-2xl font-semibold">Sources</h1>
         <p className="text-gray-500 text-sm mt-1">

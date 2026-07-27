@@ -115,9 +115,9 @@ export async function downloadVideo(opts: DownloadOptions): Promise<DownloadResu
       if (text) lastPrintedPath = text.split("\n").pop() || lastPrintedPath;
     });
     proc.on("error", reject);
-    proc.on("close", (code: number) => {
+    proc.on("close", (code) => {
       if (code === 0) resolve();
-      else reject(new Error(`yt-dlp exited with code ${code}`));
+      else reject(new Error(`yt-dlp exited with code ${code ?? "unknown"}`));
     });
   });
 

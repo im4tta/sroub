@@ -7,6 +7,7 @@ const createSourceSchema = z.object({
   url: z.string().url(),
   type: z.enum(["CHANNEL", "PLAYLIST"]).default("CHANNEL"),
   mediaType: z.enum(["VIDEO_AUDIO", "AUDIO_ONLY"]).default("VIDEO_AUDIO"),
+  autoDownload: z.boolean().default(false),
   checkIntervalMins: z.number().int().positive().default(120),
   downloadShorts: z.boolean().default(true),
   downloadLive: z.boolean().default(false),
