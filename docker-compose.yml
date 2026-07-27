@@ -1,0 +1,14 @@
+version: "3"
+services:
+  sraob:
+    build: .
+    image: sraob:latest
+    container_name: sraob
+    environment:
+      - TZ=Asia/Phnom_Penh
+    ports:
+      - "8945:8945"
+    volumes:
+      - ./config:/config
+      - ./downloads:/downloads
+    restart: unless-stopped

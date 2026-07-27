@@ -1,0 +1,41 @@
+{
+  "name": "sraob",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ស្រូប (Sraob) — a self-hosted YouTube channel/playlist archiver built with Next.js, Prisma, and yt-dlp",
+  "author": "Neural Collective (tmeta.me)",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.1.0",
+    "next": "16.2.10",
+    "node-cron": "^3.0.3",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "slugify": "^1.6.6",
+    "yt-dlp-wrap": "^2.3.12",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/node-cron": "^3.0.11",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "prisma": "^6.1.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2"
+  }
+}
