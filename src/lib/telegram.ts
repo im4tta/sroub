@@ -122,7 +122,15 @@ export async function sendTelegramTest(token: string, chatId: string) {
   });
 }
 
-export async function getTelegramFileStream(token: string, fileId: string): Promise<{ stream: ReadableStream; contentType: string } | null> {
+export async function getTelegramFileStream(
+  token: string,
+  fileId: string,
+  range?: string | null
+): Promise<{
+  stream: ReadableStream;
+  status: number;
+  headers: Record<string, string>;
+} | null> {
   try {
     const fileRes = await fetch(`${TELEGRAM_API}${token}/getFile?file_id=${fileId}`);
     const fileJson = await fileRes.json();
@@ -134,10 +142,30 @@ export async function getTelegramFileStream(token: string, fileId: string): Prom
       : ext === ".mp3" ? "audio/mpeg"
       : "video/mp4";
 
-    const dlRes = await fetch(`https://api.telegram.org/file/bot${token}/${filePath}`);
+    const headers: Record<string, string> = {
+      "Content-Type": contentType,
+      "Accept-Ranges": "bytes",
+    };
+
+    const dlHeaders: Record<string, string> = {};
+    if (range) dlHeaders["range"] = range;
+
+    const dlRes = await fetch(`https://api.telegram.org/file/bot${token}/${filePath}`, {
+      headers: dlHeaders,
+    });
     if (!dlRes.ok || !dlRes.body) return null;
 
-    return { stream: dlRes.body as ReadableStream, contentType };
+    if (dlRes.headers.get("content-range")) {
+      headers["Content-Range"] = dlRes.headers.get("content-range")!;
+    }
+    const cl = dlRes.headers.get("content-length");
+    if (cl) headers["Content-Length"] = cl;
+
+    return {
+      stream: dlRes.body as ReadableStream,
+      status: range ? 206 : 200,
+      headers,
+    };
   } catch {
     return null;
   }

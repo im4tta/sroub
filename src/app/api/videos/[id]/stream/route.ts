@@ -83,13 +83,10 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
     const token = settings.TELEGRAM_BOT_TOKEN;
     if (!token) return new Response("Telegram not configured", { status: 500 });
 
-    const tg = await getTelegramFileStream(token, video.telegramFileId);
+    const tg = await getTelegramFileStream(token, video.telegramFileId, req.headers.get("range"));
     if (!tg) return new Response("Failed to fetch from Telegram", { status: 502 });
 
-    return new Response(tg.stream, {
-      status: 200,
-      headers: { "Content-Type": tg.contentType },
-    });
+    return new Response(tg.stream, { status: tg.status, headers: tg.headers });
   }
 
   return new Response("Not found", { status: 404 });
