@@ -1,50 +1,93 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { Noto_Sans_Khmer } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, Battambang } from "next/font/google";
+import Sidebar from "@/components/Sidebar";
+import LiveMonitor from "@/components/LiveMonitor";
+import BackToTop from "@/components/BackToTop";
+import { PlayerProvider } from "@/components/PlayerProvider";
 import "./globals.css";
 
-const notoSansKhmer = Noto_Sans_Khmer({
-  subsets: ["khmer"],
-  weight: ["400", "600", "700"],
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#07080b",
+};
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const battambang = Battambang({
+  subsets: ["khmer", "latin"],
+  weight: ["400", "700"],
   display: "swap",
   variable: "--font-khmer",
 });
 
 export const metadata: Metadata = {
-  title: "ស្រូប · Sroub",
-  description: "A self-hosted YouTube channel & playlist archiver",
+  metadataBase: new URL("https://sroub.app"),
+  title: {
+    default: "ស្រូប · Sroub — Self-hosted media archiver",
+    template: "%s · Sroub",
+  },
+  description:
+    "Sroub (ស្រូប, \"to soak up\") is a self-hosted archiver that quietly downloads videos and audio from YouTube channels, playlists and Spotify albums, artists and tracks — then streams or serves them anytime, with optional Telegram delivery.",
+  applicationName: "Sroub",
+  keywords: [
+    "self-hosted",
+    "youtube downloader",
+    "spotify downloader",
+    "media archiver",
+    "yt-dlp",
+    "mp3",
+    "video archiving",
+  ],
+  authors: [{ name: "Sroub" }],
+  creator: "Sroub",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/apple-icon.png",
+  },
+  manifest: "/manifest.webmanifest",
+  openGraph: {
+    type: "website",
+    siteName: "Sroub",
+    title: "ស្រូប · Sroub — Self-hosted media archiver",
+    description:
+      "Quietly soak up videos and audio from YouTube and Spotify, then stream or download them anytime.",
+    images: [{ url: "/icon.svg", width: 512, height: 512, type: "image/svg+xml" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "ស្រូប · Sroub — Self-hosted media archiver",
+    description:
+      "Quietly soak up videos and audio from YouTube and Spotify, then stream or download them anytime.",
+    images: ["/icon.svg"],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Sroub",
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: { telephone: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-      <html lang="en" className={`dark ${notoSansKhmer.variable}`}>
-      <body>
-        <div className="min-h-screen flex">
-          <aside className="w-56 border-r border-base-border p-5 flex flex-col gap-6 shrink-0">
-            <div>
-              <div className="font-khmer text-2xl text-accent">ស្រូប</div>
-              <div className="text-xs text-gray-500 tracking-wide">Sroub</div>
-            </div>
-            <nav className="flex flex-col gap-1 text-sm">
-              <Link href="/" className="px-3 py-2 rounded-lg hover:bg-base-surface">
-                Dashboard
-              </Link>
-              <Link href="/videos" className="px-3 py-2 rounded-lg hover:bg-base-surface">
-                Videos
-              </Link>
-              <Link href="/sources" className="px-3 py-2 rounded-lg hover:bg-base-surface">
-                Sources
-              </Link>
-              <Link href="/settings" className="px-3 py-2 rounded-lg hover:bg-base-surface">
-                Settings
-              </Link>
-            </nav>
-            <div className="mt-auto text-xs text-gray-600">
-              Neural Collective — tmeta.me
-            </div>
-          </aside>
-          <main className="flex-1 p-8">{children}</main>
-        </div>
+    <html lang="en" className={`dark ${inter.variable} ${battambang.variable}`}>
+      <body className="font-sans">
+        <PlayerProvider>
+          <div className="min-h-screen flex">
+            <Sidebar />
+            <main className="flex-1 min-w-0 w-full px-4 md:px-8 lg:px-12 pt-16 lg:pt-10 pb-12">
+              <div className="max-w-[1400px] mx-auto">{children}</div>
+            </main>
+          </div>
+          <LiveMonitor />
+          <BackToTop />
+        </PlayerProvider>
       </body>
     </html>
   );

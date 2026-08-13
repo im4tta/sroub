@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 const createSourceSchema = z.object({
   name: z.string().min(1),
   url: z.string().url(),
-  type: z.enum(["CHANNEL", "PLAYLIST"]).default("CHANNEL"),
+  type: z.enum(["CHANNEL", "PLAYLIST", "SPOTIFY_PLAYLIST", "SPOTIFY_ALBUM", "SPOTIFY_TRACK", "SPOTIFY_ARTIST", "APPLE_MUSIC_ALBUM", "APPLE_MUSIC_TRACK", "APPLE_MUSIC_ARTIST"]).default("CHANNEL"),
   mediaType: z.enum(["VIDEO_AUDIO", "AUDIO_ONLY"]).default("VIDEO_AUDIO"),
   autoDownload: z.boolean().default(false),
   checkIntervalMins: z.number().int().positive().default(120),

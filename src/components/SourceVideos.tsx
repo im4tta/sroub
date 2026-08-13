@@ -3,7 +3,23 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { statusBadgeClass, formatBytes, formatDuration } from "@/lib/format";
 import type { DownloadProgress } from "@/lib/progress";
+import {
+  Download,
+  RotateCcw,
+  CheckSquare,
+  Square,
+  Cloud,
+  Loader2,
+  Wifi,
+  Gauge,
+  Hourglass,
+  Music,
+  Film,
+  Send,
+  CircleAlert,
+} from "lucide-react";
 
 interface Video {
   id: string;
@@ -16,26 +32,25 @@ interface Video {
   fileSizeBytes: number | null;
   sourceId: string;
   telegramFileId?: string | null;
+  filePath?: string | null;
+  errorMessage?: string | null;
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  DOWNLOADED: "border-green-700 text-green-500",
-  PENDING: "border-gray-600 text-gray-400",
-  DOWNLOADING: "border-accent text-accent",
-  FAILED: "border-red-700 text-red-500",
-  SKIPPED: "border-gray-700 text-gray-600",
+const STATUS_META: Record<string, { dot: string; label: string }> = {
+  DOWNLOADED: { dot: "bg-ok", label: "Downloaded" },
+  PENDING: { dot: "bg-warn", label: "Pending" },
+  DOWNLOADING: { dot: "bg-info animate-pulse-soft", label: "Downloading" },
+  FAILED: { dot: "bg-err", label: "Failed" },
+  SKIPPED: { dot: "bg-gray-600", label: "Skipped" },
 };
-
-function fmtDate(d: Date | string | null): string {
-  if (!d) return "";
-  return new Date(d).toLocaleDateString();
-}
 
 export default function SourceVideos({
   sourceId,
+  mediaType,
   videos,
 }: {
   sourceId: string;
+  mediaType: "VIDEO_AUDIO" | "AUDIO_ONLY";
   videos: Video[];
 }) {
   const router = useRouter();
@@ -43,6 +58,8 @@ export default function SourceVideos({
   const [filter, setFilter] = useState<string>("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [downloading, setDownloading] = useState(false);
+  const [pushing, setPushing] = useState<Set<string>>(new Set());
+  const [pushError, setPushError] = useState<string | null>(null);
 
   useEffect(() => {
     const poll = async () => {
@@ -63,6 +80,8 @@ export default function SourceVideos({
 
   const filtered = filter === "all" ? videos : videos.filter((v) => v.status === filter);
   const pending = videos.filter((v) => v.status === "PENDING");
+  const failed = videos.filter((v) => v.status === "FAILED");
+  const selectable = [...pending, ...failed];
 
   function toggleSelect(id: string) {
     setSelected((prev) => {
@@ -74,53 +93,121 @@ export default function SourceVideos({
   }
 
   function toggleAll() {
-    if (selected.size === pending.length) {
+    if (selected.size === selectable.length) {
       setSelected(new Set());
     } else {
-      setSelected(new Set(pending.map((v) => v.id)));
+      setSelected(new Set(selectable.map((v) => v.id)));
     }
   }
 
-  async function downloadSelected() {
-    if (selected.size === 0) return;
+  async function runDownload(ids: string[]) {
+    if (ids.length === 0) return;
     setDownloading(true);
     await fetch(`/api/sources/${sourceId}/download-selected`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ videoIds: Array.from(selected) }),
+      body: JSON.stringify({ videoIds: ids }),
     });
     setSelected(new Set());
     setDownloading(false);
     router.refresh();
   }
 
+  async function pushToTelegram(videoIds: string[]) {
+    if (videoIds.length === 0) return;
+    setPushError(null);
+    setPushing((prev) => new Set([...prev, ...videoIds]));
+    const res = await fetch(
+      videoIds.length === 1
+        ? `/api/videos/${videoIds[0]}/push-telegram`
+        : `/api/sources/${sourceId}/push-telegram`,
+      { method: "POST" }
+    );
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setPushError(body.error || "Push failed");
+    } else if (body.results) {
+      const failed = body.results.filter((r: any) => !r.ok);
+      if (failed.length > 0) setPushError(`${failed.length} of ${body.results.length} failed`);
+    }
+    setPushing((prev) => {
+      const next = new Set(prev);
+      videoIds.forEach((id) => next.delete(id));
+      return next;
+    });
+    router.refresh();
+  }
+
+  const unpushed = videos.filter((v) => v.status === "DOWNLOADED" && !v.telegramFileId && v.filePath);
+  const isPushing = pushing.size > 0;
+
+  const isAudio = mediaType === "AUDIO_ONLY";
+  const label = isAudio ? "Audio" : "Videos";
+  const noun = isAudio ? "music" : "video";
+
   return (
-    <div className="card">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-medium">Videos ({videos.length})</h2>
-        <div className="flex gap-2">
-          {pending.length > 0 && (
+    <section className="card p-0 overflow-hidden">
+      <div className="px-5 py-4 border-b border-base-border flex flex-wrap items-center justify-between gap-3">
+        <h2 className="section-title flex items-center gap-2">
+          {isAudio ? <Music size={15} className="text-accent" /> : <Film size={15} className="text-accent" />}
+          {label}
+          <span className="text-gray-600 text-xs font-normal">({videos.length})</span>
+        </h2>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {unpushed.length > 0 && (
+            <button
+              onClick={() => pushToTelegram(unpushed.map((v) => v.id))}
+              disabled={isPushing}
+              className="btn-secondary text-xs h-9 text-info hover:border-info/50"
+              title={`Send ${unpushed.length} downloaded ${label.toLowerCase()} file(s) to Telegram`}
+            >
+              {isPushing ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+              Push to Telegram ({unpushed.length})
+            </button>
+          )}
+          {(pending.length > 0 || failed.length > 0) && (
             <>
               <button
-                onClick={downloadSelected}
+                onClick={() => runDownload(Array.from(selected))}
                 disabled={selected.size === 0 || downloading}
-                className="btn-primary text-sm"
+                className="btn-primary text-xs h-9"
               >
-                {downloading ? "Downloading…" : `Download selected (${selected.size})`}
+                {downloading ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Download size={14} />
+                )}
+                Download ({selected.size})
               </button>
-              {pending.length > 0 && (
-                <button onClick={toggleAll} className="btn-secondary text-sm">
-                  {selected.size === pending.length ? "Deselect all" : `Select all (${pending.length})`}
+              {selectable.length > 0 && (
+                <button onClick={toggleAll} className="btn-secondary text-xs h-9">
+                  {selected.size === selectable.length ? (
+                    <CheckSquare size={14} />
+                  ) : (
+                    <Square size={14} />
+                  )}
+                  {selected.size === selectable.length ? "Deselect" : `Select all (${selectable.length})`}
+                </button>
+              )}
+              {failed.length > 0 && (
+                <button
+                  onClick={() => runDownload(failed.map((v) => v.id))}
+                  disabled={downloading}
+                  className="btn-secondary text-xs h-9 text-err hover:border-err/50"
+                >
+                  <RotateCcw size={14} />
+                  Retry ({failed.length})
                 </button>
               )}
             </>
           )}
           <select
-            className="input w-auto text-xs"
+            className="input w-auto text-xs h-9 py-0"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
           >
-            <option value="all">All</option>
+            <option value="all">All statuses</option>
             <option value="DOWNLOADED">Downloaded</option>
             <option value="PENDING">Pending</option>
             <option value="DOWNLOADING">Downloading</option>
@@ -130,72 +217,145 @@ export default function SourceVideos({
         </div>
       </div>
 
+      {pushError && (
+        <div className="mx-5 mt-4 px-4 py-3 bg-err-soft border border-err/20 rounded-xl text-xs text-red-400 flex items-center gap-2.5">
+          <CircleAlert size={14} className="shrink-0" />
+          {pushError}
+        </div>
+      )}
+
       {pending.length > 0 && filter === "all" && (
-        <div className="mb-4 p-3 bg-accent/10 border border-accent/30 rounded-lg text-sm">
-          <span className="font-medium">{pending.length}</span> new video{pending.length > 1 ? "s" : ""} waiting for review.
-          Select videos above and click "Download selected".
+        <div className="mx-5 mt-4 px-4 py-3 bg-warn-soft border border-warn/20 rounded-xl text-xs text-warn flex items-center gap-2.5">
+          <Hourglass size={14} className="shrink-0" />
+          <span>
+            <strong>{pending.length}</strong> new {pending.length === 1 ? noun : `${noun}s`} waiting.
+            Select and download, or enable auto-download.
+          </span>
         </div>
       )}
 
       <div className="flex flex-col divide-y divide-base-border">
         {filtered.map((v) => {
           const p = progress.get(v.id);
+          const meta = STATUS_META[v.status] || STATUS_META.SKIPPED;
+          const stage = p?.stage;
 
           return (
-            <div key={v.id} className="py-2 flex items-center gap-3 text-sm group">
-              {v.status === "PENDING" && (
+            <div
+              key={v.id}
+              className="py-3.5 px-5 flex items-center gap-4 text-sm hover:bg-base-raised/40 transition-colors"
+            >
+              {(v.status === "PENDING" || v.status === "FAILED") && (
                 <input
                   type="checkbox"
                   checked={selected.has(v.id)}
                   onChange={() => toggleSelect(v.id)}
-                  className="shrink-0 accent-accent"
+                  className="shrink-0 w-4 h-4 accent-accent cursor-pointer"
                 />
               )}
-              {v.thumbnailUrl && (
+              {v.thumbnailUrl ? (
                 <img
                   src={v.thumbnailUrl}
                   alt=""
-                  className="w-20 h-12 object-cover rounded shrink-0 bg-base-bg"
+                  className="w-24 h-14 object-cover rounded-lg shrink-0 bg-base-bg border border-base-border"
                   loading="lazy"
                 />
-              )}
-              {v.status === "DOWNLOADED" ? (
-                <Link href={`/videos/${v.id}`} className="flex-1 min-w-0 hover:text-accent">
-                  <div className="truncate">{v.title}</div>
-                </Link>
               ) : (
-                <div className="flex-1 min-w-0">
-                  <div className="truncate">{v.title}</div>
+                <div className="w-24 h-14 rounded-lg shrink-0 bg-gradient-to-br from-base-raised to-base-bg border border-base-border flex items-center justify-center">
+                  <Music size={16} className="text-gray-700" />
                 </div>
               )}
+
               <div className="flex-1 min-w-0">
-                <div className="flex gap-3 text-xs text-gray-500 mt-1">
-                  {v.durationSecs && <span>{Math.floor(v.durationSecs / 60)}m {v.durationSecs % 60}s</span>}
-                  {v.publishedAt && <span>{fmtDate(v.publishedAt)}</span>}
-                  {v.fileSizeBytes && <span>{(v.fileSizeBytes / 1024 / 1024).toFixed(0)} MB</span>}
-                  {v.telegramFileId && <span className="text-blue-400">☁️ Telegram</span>}
-                  {p && (
-                    <span className="text-accent">
-                      {p.stage === "compressing" ? "Compressing…" : p.stage === "uploading" ? "Uploading…" : `${p.percent.toFixed(1)}%`}
+                {v.status === "DOWNLOADED" ? (
+                  <Link
+                    href={`/${isAudio ? "audio" : "video"}/${v.id}`}
+                    className="font-medium truncate hover:text-accent transition-colors block"
+                  >
+                    {v.title}
+                  </Link>
+                ) : (
+                  <div className="font-medium truncate">{v.title}</div>
+                )}
+                <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500 mt-1">
+                  {v.durationSecs != null && <span>{formatDuration(v.durationSecs)}</span>}
+                  {v.fileSizeBytes != null && <span>{formatBytes(v.fileSizeBytes)}</span>}
+                  {v.telegramFileId && (
+                    <span className="inline-flex items-center gap-1 text-info">
+                      <Cloud size={11} /> Telegram
+                    </span>
+                  )}
+                  {stage && (
+                    <span className="inline-flex items-center gap-1 text-accent">
+                      {stage === "downloading" ? (
+                        <>
+                          <Gauge size={11} /> {p?.percent.toFixed(1)}%
+                        </>
+                      ) : stage === "compressing" ? (
+                        "Compressing…"
+                      ) : (
+                        "Uploading…"
+                      )}
+                    </span>
+                  )}
+                  {v.status === "DOWNLOADING" && !stage && (
+                    <span className="inline-flex items-center gap-1 text-info animate-pulse-soft">
+                      <Loader2 size={11} className="animate-spin" /> starting…
                     </span>
                   )}
                 </div>
-                {p && p.stage === "downloading" && (
-                  <div className="w-full h-1.5 bg-base-bg rounded-full mt-1 overflow-hidden">
-                    <div className="h-full bg-accent rounded-full transition-all duration-500" style={{ width: `${Math.min(p.percent, 100)}%` }} />
+                {stage === "downloading" && (
+                  <div className="w-full h-1.5 bg-base-bg rounded-full mt-2 overflow-hidden relative">
+                    <div
+                      className="h-full bg-gradient-to-r from-accent/70 to-accent rounded-full transition-all duration-500"
+                      style={{ width: `${Math.min(p!.percent, 100)}%` }}
+                    />
                   </div>
                 )}
               </div>
-              <span className={`badge shrink-0 ${STATUS_COLORS[v.status] || ""}`}>
-                {v.status.toLowerCase()}
-              </span>
+
+              <div className="flex items-center gap-4 shrink-0">
+                {v.status === "DOWNLOADED" && !v.telegramFileId && v.filePath && (
+                  <button
+                    onClick={() => pushToTelegram([v.id])}
+                    disabled={pushing.has(v.id) || isPushing}
+                    className="p-2 rounded-lg text-info hover:bg-info-soft border border-transparent hover:border-info/30 transition-all"
+                    title="Push to Telegram"
+                  >
+                    {pushing.has(v.id) ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <Send size={14} />
+                    )}
+                  </button>
+                )}
+                {stage === "downloading" && p && (
+                  <div className="hidden lg:flex flex-col items-end text-[11px] text-gray-500">
+                    {p.speed && (
+                      <span className="inline-flex items-center gap-1">
+                        <Wifi size={10} /> {p.speed}
+                      </span>
+                    )}
+                    {p.eta && <span>ETA {p.eta}</span>}
+                  </div>
+                )}
+                <span
+                  className={`badge ${statusBadgeClass(v.status)}`}
+                  title={v.status === "FAILED" ? v.errorMessage || undefined : undefined}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} />
+                  {meta.label}
+                </span>
+              </div>
             </div>
           );
         })}
         {filtered.length === 0 && (
-          <p className="text-sm text-gray-500 py-2">No videos match this filter.</p>
+          <p className="text-sm text-gray-500 py-10 text-center">
+            No {label.toLowerCase()} match this filter.
+          </p>
         )}
       </div>
-    </div>
+    </section>
   );
 }

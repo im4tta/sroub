@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { RefreshCw, Pause, Play, Trash2, Loader2 } from "lucide-react";
 
 export default function SourceActions({
   sourceId,
@@ -12,6 +13,7 @@ export default function SourceActions({
 }) {
   const router = useRouter();
   const [syncing, setSyncing] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   async function handleSync() {
     setSyncing(true);
@@ -23,11 +25,13 @@ export default function SourceActions({
   }
 
   async function handleToggle() {
+    setBusy(true);
     await fetch(`/api/sources/${sourceId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ enabled: !enabled }),
     });
+    setBusy(false);
     router.refresh();
   }
 
@@ -39,14 +43,22 @@ export default function SourceActions({
 
   return (
     <div className="flex gap-2 shrink-0">
-      <button onClick={handleSync} disabled={syncing} className="btn-secondary text-sm">
-        {syncing ? "Checking…" : "Check now"}
+      <button onClick={handleSync} disabled={syncing} className="btn-secondary" title="Check for new content">
+        {syncing ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
+        <span className="hidden sm:inline">{syncing ? "Checking…" : "Check now"}</span>
       </button>
-      <button onClick={handleToggle} className="btn-secondary text-sm">
-        {enabled ? "Pause" : "Resume"}
+      <button
+        onClick={handleToggle}
+        disabled={busy}
+        className={enabled ? "btn-secondary" : "btn-secondary text-ok"}
+        title={enabled ? "Pause this source" : "Resume this source"}
+      >
+        {enabled ? <Pause size={15} /> : <Play size={15} />}
+        <span className="hidden sm:inline">{enabled ? "Pause" : "Resume"}</span>
       </button>
-      <button onClick={handleDelete} className="btn-secondary text-sm text-red-500">
-        Delete
+      <button onClick={handleDelete} className="btn-danger" title="Delete source">
+        <Trash2 size={15} />
+        <span className="hidden sm:inline">Delete</span>
       </button>
     </div>
   );

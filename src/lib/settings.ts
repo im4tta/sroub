@@ -8,6 +8,10 @@ export const DEFAULTS = {
   TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN || "",
   TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID || "",
   TELEGRAM_STORAGE: process.env.TELEGRAM_STORAGE || "false",
+  SPOTIFY_CLIENT_ID: process.env.SPOTIFY_CLIENT_ID || "",
+  SPOTIFY_CLIENT_SECRET: process.env.SPOTIFY_CLIENT_SECRET || "",
+  APPLE_MUSIC_MEDIA_USER_TOKEN: process.env.APPLE_MUSIC_MEDIA_USER_TOKEN || "",
+  SPEECHLAB_URL: process.env.SPEECHLAB_URL || "",
 };
 
 export type SettingsMap = Record<string, string>;

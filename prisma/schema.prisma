@@ -13,6 +13,13 @@ datasource db {
 enum SourceType {
   CHANNEL
   PLAYLIST
+  SPOTIFY_PLAYLIST
+  SPOTIFY_ALBUM
+  SPOTIFY_TRACK
+  SPOTIFY_ARTIST
+  APPLE_MUSIC_ALBUM
+  APPLE_MUSIC_TRACK
+  APPLE_MUSIC_ARTIST
 }
 
 enum MediaType {
@@ -66,20 +73,37 @@ model Video {
   durationSecs  Int?
   publishedAt   DateTime?
   thumbnailUrl  String?
+  artworkPath   String?
   isShort       Boolean     @default(false)
   isLive        Boolean     @default(false)
 
   status          VideoStatus @default(PENDING)
+  mediaType       MediaType?
   filePath        String?
   fileSizeBytes   Int?
   errorMessage    String?
   telegramFileId  String?
+  lyrics          String?
+  lyricsSynced    Boolean     @default(false)
+  lyricsPath      String?
+  isFavorite      Boolean     @default(false)
+  lastPlayedAt    DateTime?
+
+  quickPlaylist   QuickPlaylistItem?
 
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
   @@unique([sourceId, youtubeId])
   @@index([status])
+}
+
+model QuickPlaylistItem {
+  videoId String   @id
+  video   Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  addedAt DateTime @default(now())
+
+  @@index([addedAt])
 }
 
 model Setting {

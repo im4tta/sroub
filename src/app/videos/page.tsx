@@ -1,19 +1,18 @@
-import { prisma } from "@/lib/prisma";
 import VideoLibrary from "@/components/VideoLibrary";
+import { getLibraryData } from "@/lib/video-library";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export default async function VideosPage() {
-  const videos = await prisma.video.findMany({
-    where: { status: "DOWNLOADED" },
-    include: { source: { select: { name: true, id: true } } },
-    orderBy: { updatedAt: "desc" },
-  });
+type PageProps = { searchParams: Promise<{ media?: string }> };
 
-  const sources = await prisma.source.findMany({
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  });
+export default async function VideosPage({ searchParams }: PageProps) {
+  const { media } = await searchParams;
+  const filter = media === "audio" ? "audio" : media === "video" ? "video" : "all";
+  if (filter === "audio") redirect("/audio");
+  if (filter === "video") redirect("/video");
 
-  return <VideoLibrary videos={videos} sources={sources} />;
+  const [videos, sources] = await getLibraryData(filter);
+
+  return <VideoLibrary media={filter} videos={videos} sources={sources} />;
 }

@@ -1,9 +1,9 @@
 {
   "name": "Sroub",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "ស្រូប (Sroub) — a self-hosted YouTube channel/playlist archiver built with Next.js, Prisma, and yt-dlp",
-  "author": "Neural Collective (tmeta.me)",
+  "description": "ស្រូប (Sroub) — a self-hosted YouTube, Spotify & Apple Music media archiver built with Next.js, Prisma, and yt-dlp",
+  "author": "im4tta (imeta.asia)",
   "engines": {
     "node": ">=20.9.0"
   },
@@ -19,6 +19,8 @@
   },
   "dependencies": {
     "@prisma/client": "^6.1.0",
+    "jszip": "^3.10.1",
+    "lucide-react": "^1.31.0",
     "next": "16.2.10",
     "node-cron": "^3.0.3",
     "react": "^19.2.1",

@@ -11,9 +11,10 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "No videoIds provided" }, { status: 400 });
   }
 
+  const uniqueIds = [...new Set(videoIds)];
   const results: { videoId: string; ok: boolean; error?: string }[] = [];
 
-  for (const videoId of videoIds) {
+  for (const videoId of uniqueIds) {
     try {
       await downloadSingleVideo(videoId);
       results.push({ videoId, ok: true });
